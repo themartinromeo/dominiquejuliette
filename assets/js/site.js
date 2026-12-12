@@ -135,6 +135,38 @@
     });
   }
 
+  /* ---- Contact form ----
+     Sends to the address in the form's action="" (e.g. a Formspree endpoint).
+     With no action set, it explains that the form isn't connected yet. */
+  var form = document.querySelector(".contact-form");
+  if (form) {
+    var status = form.querySelector(".form-status");
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var endpoint = form.getAttribute("action");
+      status.className = "form-status";
+      if (!endpoint) {
+        status.textContent = "Sorry — the contact form isn’t connected yet. Please try again soon.";
+        status.classList.add("error");
+        return;
+      }
+      var btn = form.querySelector("button[type=submit]");
+      btn.disabled = true;
+      status.textContent = "Sending…";
+      fetch(endpoint, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } })
+        .then(function (r) {
+          if (!r.ok) throw new Error(r.status);
+          form.reset();
+          status.textContent = "Thank you! Your message is on its way.";
+        })
+        .catch(function () {
+          status.textContent = "Something went wrong sending your message. Please try again.";
+          status.classList.add("error");
+        })
+        .then(function () { btn.disabled = false; });
+    });
+  }
+
   /* ---- Footer year ---- */
   var y = document.querySelector("[data-year]");
   if (y) y.textContent = new Date().getFullYear();

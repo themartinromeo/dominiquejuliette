@@ -108,10 +108,12 @@ The header and footer are repeated in every page. If you change a menu item, upd
 
 ### Turn on the contact form
 
-The old Squarespace form doesn't work off Squarespace, so the new contact page shows phone and Facebook, and its form is switched off. To turn it on:
+The old Squarespace form doesn't work off Squarespace. The new form is on the Contact page but isn't connected yet: until it is, pressing Send shows a "not connected yet" note. To connect it:
 
 1. Create a free form at [formspree.io](https://formspree.io) using Dominique's email address.
-2. In `contact/index.html`, paste the Formspree URL into `action=""` and delete the word `hidden` from the `<form …>` tag.
+2. In `contact/index.html`, paste the Formspree URL (e.g. `https://formspree.io/f/abcd1234`) into `action=""` on the `<form …>` tag.
+
+Messages then go to her inbox, and the visitor sees a thank-you note on the page.
 
 ## Credits
 

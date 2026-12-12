@@ -148,8 +148,6 @@ p { margin: 0 0 1em; text-wrap: pretty; }
   line-height: 1;
 }
 .nav-desktop a:hover, .nav-desktop button:hover, .nav-desktop [aria-current="page"], .nav-desktop .is-section > button { color: var(--pink-deep); }
-.nav-desktop .cta-link { background: var(--bg); color: var(--teal); padding: 8px 16px 7px; border-radius: 999px; }
-.nav-desktop .cta-link:hover, .nav-desktop .cta-link[aria-current="page"] { background: var(--pink); color: #fff; }
 
 .has-menu { position: relative; }
 .has-menu > button::after { content: ""; display: inline-block; width: 7px; height: 7px; margin-left: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-4px) rotate(45deg); }
@@ -456,7 +454,9 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 }
 .contact-form textarea { min-height: 150px; resize: vertical; }
 .contact-form input:focus, .contact-form textarea:focus { outline: none; border-color: var(--pink); }
-.contact-photo img { border-radius: var(--radius); width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+.contact-photo img { border-radius: var(--radius); width: 100%; }
+.form-status { margin: 4px 0 0; font-size: 0.95rem; color: var(--teal-soft); min-height: 1.4em; }
+.form-status.error { color: var(--pink); }
 
 /* ---------- Lightbox ---------- */
 .lightbox { position: fixed; inset: 0; z-index: 1000; background: rgba(1, 18, 15, 0.96); display: none; align-items: center; justify-content: center; touch-action: pan-y; }
