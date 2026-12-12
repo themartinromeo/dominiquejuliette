@@ -61,10 +61,11 @@ All of these are CSS variables at the top of `assets/css/site.css`.
 
 - On the home page, two strands of ivy coil around her name: in front of the letters (with a soft shadow) on the way down, behind them on the way up.
 - Vines grow behind the other big headings (PORTFOLIO, page titles, "Extraordinary.") as they scroll into view, and climb up behind the letters.
-- Small vines sprout along the mouse path (or where you tap on a phone), growing behind text and photos, and start fading 3 seconds after they appear.
-- Visitors who have "reduce motion" turned on see still vines, with no sprouting.
+- Visitors who have "reduce motion" turned on see the vines already grown, without animation.
 
-Settings such as speed, sprout count and colours are at the top of the file. To turn it off, delete the `vines.js` `<script>` line from each page's `<head>`.
+Settings such as speed and colours are at the top of the file.
+
+**Editing CSS or JavaScript by hand:** each page links its CSS and JS with a version tag (`site.css?v=…`) so browsers fetch fresh copies after an update. If you edit one of those files directly, change its `?v=` value in the pages too, or visitors may see the old version for up to 10 minutes. To turn it off, delete the `vines.js` `<script>` line from each page's `<head>`.
 
 ---
 

@@ -1,7 +1,6 @@
 /* ==========================================================================
    Dominique Juliette — hand-drawn ivy, stop-motion style.
    - Vines grow beneath key headings when they scroll into view.
-   - Small vines sprout along the mouse path (or where you tap) and fade.
    - Animated "on twos": growth steps at 12 fps and lines "boil" between
      three hand-drawn variants, like frame-by-frame animation.
    Drawn on one fixed, click-through canvas. No dependencies.
@@ -415,32 +414,6 @@
     if (dirty) { render(); dirty = false; }
   }
 
-  /* ---------- cursor / tap sprouts ---------- */
-  var SKIP = "input, textarea, select, .lightbox, .nav-mobile, .site-header, .site-footer";
-  var lx = null, ly = null, travel = 0;
-  function sproutAt(x, y) {
-    var s = vines.filter(function (v) { return v.kind === "sprout"; });
-    if (s.length >= MAX_SPROUTS) { s[0].life = 1; }
-    vines.push(makeSprout(x, y));
-  }
-  if (!reduceMotion) {
-    document.addEventListener("pointermove", function (e) {
-      if (e.pointerType !== "mouse") return;
-      if (lx !== null) travel += Math.hypot(e.pageX - lx, e.pageY - ly);
-      lx = e.pageX; ly = e.pageY;
-      if (travel > 110) {
-        travel = 0;
-        if (e.target.closest && e.target.closest(SKIP)) return;
-        sproutAt(e.pageX, e.pageY);
-      }
-    }, { passive: true });
-    document.addEventListener("pointerdown", function (e) {
-      if (e.pointerType === "mouse") return;
-      if (e.target.closest && e.target.closest(SKIP + ", a, button")) return;
-      sproutAt(e.pageX, e.pageY); sproutAt(e.pageX, e.pageY);
-    }, { passive: true });
-  }
-
   /* ---------- start ---------- */
   var rt;
   window.addEventListener("resize", function () {
@@ -461,5 +434,5 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(start); else window.addEventListener("load", start);
 
   // expose a tiny hook for testing
-  window.__vines = { sprout: sproutAt, count: function () { return vines.length; } };
+  window.__vines = { count: function () { return vines.length; } };
 })();
