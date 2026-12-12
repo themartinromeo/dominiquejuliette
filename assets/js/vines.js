@@ -9,8 +9,9 @@
    ========================================================================== */
 (function () {
   "use strict";
-  // Two layers: "back" sits behind the page text (vines growing under headings),
-  // "front" sits over the page (cursor sprouts).
+  // Two layers: "back" sits behind the page text and photos (all vines),
+  // "front" sits over the page and only carries the parts of the name's ivy
+  // that wrap around the front of the letters.
   var back = document.createElement("canvas");
   if (!back.getContext) return;
   var front = document.createElement("canvas");
@@ -26,7 +27,7 @@
   var FPS = 12;                 // stop-motion frame rate
   var BOIL_EVERY = 2;           // change line variant every N frames ("on twos")
   var MAX_SPROUTS = 36;         // cursor vines alive at once
-  var SPROUT_LIFE = 9000;       // ms before a cursor vine starts to fade
+  var SPROUT_LIFE = 3000;       // ms after a cursor vine appears before it starts to fade
   var FADE_MS = 1600;
 
   var PAL = {
@@ -173,6 +174,24 @@
     return v;
   }
 
+  // Ivy coiling around a word: a sine path through the letters. Where it heads
+  // down it passes in front of the letters, where it heads up it goes behind.
+  function makeWrapVine(x0, x1, cy, amp, wl, ph, w0, leafScale, instant) {
+    var step = 4, n = Math.max(12, Math.round((x1 - x0) / step)), pts = [];
+    for (var i = 0; i < n; i++) {
+      var x = x0 + i * step, t = i / n;
+      var th = x / wl * 6.283 + ph;
+      var y = cy + amp * Math.sin(th) + 2 * Math.sin(x / 37);
+      pts.push({ x: x, y: y, a: 0, w: Math.max(1, w0 * (0.75 + 0.25 * Math.sin(t * 3.14))), front: Math.cos(th) > 0 });
+    }
+    for (var j = 0; j < n - 1; j++) pts[j].a = Math.atan2(pts[j + 1].y - pts[j].y, pts[j + 1].x - pts[j].x);
+    pts[n - 1].a = pts[n - 2].a;
+    var lv = addLeaves(pts, 6, 12 * leafScale, 20 * leafScale, 3);
+    var v = new Vine({ pts: pts, speed: 4, kind: "wrap", instant: instant, leaves: lv });
+    if (Math.random() < 0.8) v.berries.push({ i: Math.round(n * rnd(0.3, 0.8)), n: 3, age: instant ? 99 : 0 });
+    return v;
+  }
+
   /* ---------- headings that get vines ---------- */
   var TARGETS = ".hero h1, .portfolio-head h2, .cta h2, .page-head h1";
   var underVines = [];
@@ -198,6 +217,17 @@
 
   function plantFor(el, instant) {
     var r = textRect(el);
+    if (el.matches(".hero h1")) {
+      var sx0 = window.scrollX, sy0 = window.scrollY;
+      var fs = parseFloat(getComputedStyle(el).fontSize) || r.height;
+      var cy = r.top + sy0 + r.height * 0.5;                 // middle of the capitals
+      var amp = fs * 0.36, wl = fs * 1.25, ph = rnd(0, 6.28), ls = Math.min(1.2, Math.max(0.75, fs / 110));
+      var a = makeWrapVine(r.left + sx0 - fs * 0.25, r.right + sx0 + fs * 0.25, cy, amp, wl, ph, Math.max(2.2, fs * 0.035), ls, instant);
+      var b = makeWrapVine(r.left + sx0 - fs * 0.1, r.right + sx0 + fs * 0.1, cy + fs * 0.05, amp * 0.85, wl * 1.1, ph + 3.1, Math.max(1.5, fs * 0.022), ls * 0.8, instant);
+      b.leaves = b.leaves.filter(function (_, k) { return k % 2; });
+      [a, b].forEach(function (v) { v.shadow = Math.min(1, fs / 130); v.el = el; vines.push(v); underVines.push(v); });
+      return;
+    }
     var deep = isTeal(el);
     leafPalette = deep ? PAL_DEEP.leaf : PAL.leaf;
     var sx = window.scrollX, sy = window.scrollY;
@@ -241,7 +271,7 @@
   var frame = 0;
   function J(v, i, amp) { var b = (frame / BOIL_EVERY | 0) % 3; return hash(v.id, i, b) * amp; }
 
-  function drawStem(v, n) {
+  function drawStem(v, n, want) {
     var pts = v.pts;
     ctx.strokeStyle = v.deep ? PAL_DEEP.stem : PAL.stem;
     ctx.lineCap = "round"; ctx.lineJoin = "round";
@@ -249,10 +279,11 @@
     for (var s = 1; s < n; s += band) {
       var e = Math.min(n, s + band);
       ctx.beginPath();
-      var p0 = pts[s - 1];
-      ctx.moveTo(p0.x + J(v, s - 1, 1.4), p0.y + J(v, s + 50, 1.4));
+      var open = false;
       for (var i = s; i < e; i++) {
-        var p = pts[i];
+        var p = pts[i], q = pts[i - 1];
+        if (want !== undefined && !!p.front !== want) { open = false; continue; }
+        if (!open) { ctx.moveTo(q.x + J(v, i - 1, 1.4), q.y + J(v, i + 49, 1.4)); open = true; }
         ctx.lineTo(p.x + J(v, i, 1.4), p.y + J(v, i + 50, 1.4));
       }
       ctx.lineWidth = pts[s].w;
@@ -283,13 +314,13 @@
     }
     ctx.closePath();
     ctx.fillStyle = L.col; ctx.fill();
-    ctx.lineWidth = 1.6 / sz; ctx.strokeStyle = PAL.line; ctx.stroke();
+    ctx.lineWidth = Math.min(1.6, sz * 0.1) / sz; ctx.strokeStyle = PAL.line; ctx.stroke();
     // veins
     ctx.beginPath();
     ctx.moveTo(0, 0); ctx.lineTo(J(v, 900 + k, 0.08), -0.85);
     ctx.moveTo(0, -0.12); ctx.lineTo(-0.5, -0.36);
     ctx.moveTo(0, -0.12); ctx.lineTo(0.5, -0.36);
-    ctx.lineWidth = 1.1 / sz; ctx.stroke();
+    ctx.lineWidth = Math.min(1.1, sz * 0.07) / sz; ctx.stroke();
     ctx.restore();
   }
 
@@ -309,18 +340,33 @@
     return !(v.maxX < sx || v.minX > sx + W || v.maxY < sy || v.minY > sy + H);
   }
 
-  function drawVine(v, sx, sy) {
+  // layer: "back" or "front". Only wrap vines put anything on the front layer.
+  function drawVine(v, sx, sy, layer) {
     if (v.shown < 2 && !v.children.length) return;
+    var isWrap = v.kind === "wrap";
+    if (!isWrap && layer === "front") return;
     var n = Math.min(v.pts.length, Math.floor(v.shown));
     ctx.globalAlpha = v.alpha;
     if (visible(v, sx, sy) && n >= 2) {
-      drawStem(v, n);
-      for (var k = 0; k < v.leaves.length; k++) if (v.leaves[k].i < n) drawLeaf(v, v.leaves[k], k);
-      for (var b = 0; b < v.berries.length; b++) if (v.berries[b].i < n) drawBerries(v, v.berries[b], b);
+      var want = isWrap ? layer === "front" : undefined;
+      if (isWrap && want) {   // the part in front of the letters casts a soft shadow on them
+        var sh = v.shadow || 1;
+        ctx.shadowColor = "rgba(0, 0, 0, " + (0.3 + 0.25 * sh) + ")"; ctx.shadowBlur = 5 * sh; ctx.shadowOffsetX = 1 * sh; ctx.shadowOffsetY = 3 * sh;
+      }
+      drawStem(v, n, want);
+      for (var k = 0; k < v.leaves.length; k++) {
+        var L = v.leaves[k];
+        if (L.i < n && (!isWrap || !!v.pts[L.i].front === want)) drawLeaf(v, L, k);
+      }
+      for (var b = 0; b < v.berries.length; b++) {
+        var B = v.berries[b];
+        if (B.i < n && (!isWrap || !!v.pts[B.i].front === want)) drawBerries(v, B, b);
+      }
+      ctx.shadowColor = "transparent"; ctx.shadowBlur = 0; ctx.shadowOffsetX = 0; ctx.shadowOffsetY = 0;
     }
     for (var c = 0; c < v.children.length; c++) {
       var ch = v.children[c];
-      if (ch.at < n) { ch.vine.alpha = v.alpha; drawVine(ch.vine, sx, sy); }
+      if (ch.at < n) { ch.vine.alpha = v.alpha; drawVine(ch.vine, sx, sy, layer); }
     }
   }
 
@@ -330,7 +376,7 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, back.width, back.height);
     ctx.setTransform(dpr, 0, 0, dpr, -sx * dpr, -sy * dpr);
-    for (var i = 0; i < vines.length; i++) if ((vines[i].kind === "sprout") === isFront) drawVine(vines[i], sx, sy);
+    for (var i = 0; i < vines.length; i++) drawVine(vines[i], sx, sy, isFront ? "front" : "back");
     ctx.globalAlpha = 1;
   }
   function render() { renderLayer(bctx, false); renderLayer(fctx, true); }
@@ -370,7 +416,7 @@
   }
 
   /* ---------- cursor / tap sprouts ---------- */
-  var SKIP = "p, li, input, textarea, select, label, .lede, .intro, .cv-list, .look-switch, .lightbox, .nav-mobile, .site-header";
+  var SKIP = "input, textarea, select, .lightbox, .nav-mobile, .site-header, .site-footer";
   var lx = null, ly = null, travel = 0;
   function sproutAt(x, y) {
     var s = vines.filter(function (v) { return v.kind === "sprout"; });
