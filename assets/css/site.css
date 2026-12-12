@@ -471,6 +471,21 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .lightbox .lb-count { position: absolute; top: 24px; left: 20px; font-family: var(--display); letter-spacing: 0.12em; color: var(--teal); }
 @media (max-width: 600px) { .lightbox .lb-prev, .lightbox .lb-next { top: auto; bottom: 10px; translate: none; } .lightbox img { max-height: 76vh; } .lightbox .lb-cap { bottom: 70px; padding: 0 16px; } }
 
+/* ---------- Home opening animation (site.js) ---------- */
+.hero .tagline span { display: inline-block; }
+.site-header, .about, .work, .cta, .site-footer { transition: opacity 0.9s ease; }
+.intro, .intro body { overflow: hidden; }
+.intro .site-header, .intro .about, .intro .work, .intro .cta, .intro .site-footer,
+.intro .hero h1, .intro .hero .tagline span { opacity: 0; }
+.intro .hero h1, .intro .hero .tagline span { position: relative; z-index: 3; text-shadow: 0 2px 24px rgba(2, 33, 27, 0.55); }
+.intro-photo {
+  position: fixed; left: 50%; top: 50%; z-index: 2; pointer-events: none; opacity: 0;
+  width: min(80vw, 58vh); aspect-ratio: 1; translate: -50% -50%;
+  border-radius: 999px 999px var(--radius) var(--radius); overflow: hidden;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+}
+.intro-photo img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.6) saturate(1.1); }
+
 /* ---------- Ivy vines layer (assets/js/vines.js) ---------- */
 .vines-canvas { position: fixed; inset: 0; pointer-events: none; }
 .vines-back { z-index: 0; }   /* behind page content */

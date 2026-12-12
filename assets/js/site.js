@@ -167,6 +167,90 @@
     });
   }
 
+  /* ---- Home opening animation ----
+     Background first. The name fades up large in the centre of the screen, grows a
+     little, eases back and glides into place. Then Artist / Maker / Designer each do
+     the same over a photo. Then the rest of the page fades in and the ivy grows.
+     Any click, key, scroll or tap skips straight to the end. */
+  function runIntro() {
+    if (!doc.classList.contains("intro")) return;
+    if (window.scrollY > 10) { finishIntro(); return; }
+    var h1 = document.querySelector(".hero h1");
+    var words = Array.prototype.slice.call(document.querySelectorAll(".hero .tagline span"));
+    if (!h1 || !h1.animate) { finishIntro(); return; }
+    var hero = document.querySelector(".hero");
+    var anims = [], photos = [], timers = [], done = false;
+
+    function fly(el, scale, delay, dur) {
+      var r = el.getBoundingClientRect();
+      var dx = window.innerWidth / 2 - (r.left + r.width / 2);
+      var dy = window.innerHeight / 2 - (r.top + r.height / 2);
+      function T(s, y) { return "translate(" + dx + "px," + (dy + (y || 0)) + "px) scale(" + s + ")"; }
+      var a = el.animate([
+        { opacity: 0, transform: T(scale * 0.9, 26), offset: 0, easing: "cubic-bezier(.2,.7,.3,1)" },
+        { opacity: 1, transform: T(scale), offset: 0.3, easing: "ease-in-out" },
+        { opacity: 1, transform: T(scale * 1.07), offset: 0.55, easing: "ease-in-out" },
+        { opacity: 1, transform: T(scale * 0.98), offset: 0.68, easing: "cubic-bezier(.55,0,.25,1)" },
+        { opacity: 1, transform: "none", offset: 1 }
+      ], { duration: dur, delay: delay, fill: "both" });
+      anims.push(a);
+      return a;
+    }
+    function photo(src, delay, dur) {
+      var box = document.createElement("div");
+      box.className = "intro-photo";
+      box.innerHTML = '<img alt="" src="' + src + '">';
+      hero.appendChild(box);
+      photos.push(box);
+      anims.push(box.animate([
+        { opacity: 0, transform: "scale(1.08)" },
+        { opacity: 1, transform: "scale(1.03)", offset: 0.3 },
+        { opacity: 1, transform: "scale(1)", offset: 0.6 },
+        { opacity: 0, transform: "scale(0.98)", offset: 0.82 },
+        { opacity: 0, transform: "scale(0.98)" }
+      ], { duration: dur, delay: delay, fill: "both", easing: "ease-in-out" }));
+    }
+
+    var vw = window.innerWidth;
+    var r = h1.getBoundingClientRect();
+    var nameScale = Math.max(1, Math.min(1.35, (vw * 0.88) / r.width));
+    var NAME_DELAY = 250, NAME_DUR = 2000, W_START = 2050, W_DUR = 1500, W_GAP = 1000;
+    fly(h1, nameScale, NAME_DELAY, NAME_DUR);
+    words.forEach(function (w, i) {
+      var wr = w.getBoundingClientRect();
+      var s = Math.min(4, (vw * 0.7) / wr.width);
+      var d = W_START + i * W_GAP;
+      if (w.getAttribute("data-photo")) photo(w.getAttribute("data-photo"), d, W_DUR);
+      fly(w, s, d, W_DUR);
+    });
+    var total = W_START + (words.length - 1) * W_GAP + W_DUR;
+    timers.push(setTimeout(finish, total - 350));
+
+    function finish() {
+      if (done) return;
+      done = true;
+      timers.forEach(clearTimeout);
+      anims.forEach(function (a) { try { a.finish(); } catch (e) {} });
+      photos.forEach(function (p) { p.remove(); });
+      finishIntro();
+      setTimeout(function () { anims.forEach(function (a) { try { a.cancel(); } catch (e) {} }); }, 50);
+      ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (ev) { window.removeEventListener(ev, finish); });
+    }
+    ["pointerdown", "keydown", "wheel", "touchstart"].forEach(function (ev) { window.addEventListener(ev, finish, { passive: true }); });
+  }
+  function finishIntro() {
+    doc.classList.remove("intro");
+    document.dispatchEvent(new CustomEvent("intro:done"));
+  }
+  if (doc.classList.contains("intro")) {
+    var go = function () { requestAnimationFrame(runIntro); };
+    var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    var pics = Array.prototype.map.call(document.querySelectorAll(".hero .tagline [data-photo]"), function (w) {
+      return new Promise(function (res) { var im = new Image(); im.onload = im.onerror = res; im.src = w.getAttribute("data-photo"); });
+    });
+    Promise.race([Promise.all([ready].concat(pics)), new Promise(function (res) { setTimeout(res, 1500); })]).then(go);
+  }
+
   /* ---- Footer year ---- */
   var y = document.querySelector("[data-year]");
   if (y) y.textContent = new Date().getFullYear();
