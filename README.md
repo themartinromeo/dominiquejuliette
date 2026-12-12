@@ -55,6 +55,16 @@ favicon.svg
 
 All of these are CSS variables at the top of `assets/css/site.css`.
 
+### Ivy animation
+
+`assets/js/vines.js` draws hand-drawn ivy in a stop-motion style (12 frames a second, with "boiling" lines):
+
+- Vines grow behind the big headings (her name, PORTFOLIO, page titles, "Extraordinary.") as they scroll into view, and climb up behind the letters.
+- Small vines sprout along the mouse path (or where you tap on a phone), then fade after about 9 seconds.
+- Visitors who have "reduce motion" turned on see still vines, with no sprouting.
+
+Settings such as speed, sprout count and colours are at the top of the file. To turn it off, delete the `vines.js` `<script>` line from each page's `<head>`.
+
 ---
 
 ## Publishing on GitHub Pages (one-time setup)

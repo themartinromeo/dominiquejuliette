@@ -471,6 +471,13 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .lightbox .lb-count { position: absolute; top: 24px; left: 20px; font-family: var(--display); letter-spacing: 0.12em; color: var(--teal); }
 @media (max-width: 600px) { .lightbox .lb-prev, .lightbox .lb-next { top: auto; bottom: 10px; translate: none; } .lightbox img { max-height: 76vh; } .lightbox .lb-cap { bottom: 70px; padding: 0 16px; } }
 
+/* ---------- Ivy vines layer (assets/js/vines.js) ---------- */
+.vines-canvas { position: fixed; inset: 0; pointer-events: none; }
+.vines-back { z-index: 0; }   /* behind page content */
+.vines-front { z-index: 40; } /* over content, under the header */
+main, .site-footer { position: relative; z-index: 1; }
+@media print { .vines-canvas { display: none !important; } }
+
 /* ---------- 404 ---------- */
 .notfound { text-align: center; padding: var(--space) 0; }
 .notfound h1 { font-size: clamp(5rem, 20vw, 12rem); color: var(--pink); }
