@@ -14,18 +14,17 @@ Home  /
  ├─ Bio + portrait
  └─ Portfolio grid  ──► Work pages
 Work  /work/
- ├─ Costume Design        /work/costumes/
+ ├─ Costume Design        /work/costumes/   (includes Fascinators & Veils)
  ├─ Snow Sculpture        /work/snow-sculpture/
  ├─ Events                /work/events/
- ├─ Re | fashioned        /work/refashioned/
- └─ Fascinators & Veils   /work/fascinators-veils/
+ └─ Re | fashioned        /work/refashioned/
 CV       /cv/
 Contact  /contact/
 ```
 
-**Navigation:** the header has three items: **Work** (a dropdown with the five disciplines), **CV** and **Contact**. On phones they're in a full-screen menu. Each work page has a strip for switching between disciplines at the top, jump links to its sections, and a "Next →" link at the bottom.
+**Navigation:** the header has three items: **Work** (a dropdown with the four disciplines), **CV** and **Contact**. On phones they're in a full-screen menu. Each work page has a strip for switching between disciplines at the top, jump links to its sections, and a "Next →" link at the bottom.
 
-The old Squarespace addresses (`/costumes-copia`, `/snow-sculpting`, `/botanicals`, `/cv-copy`, `/contact01`, `/portfolio-copy`, `/events`, `/refashioned`) are kept as small redirect pages, so old links and search results still work.
+The old Squarespace addresses (`/costumes-copia`, `/snow-sculpting`, `/botanicals`, `/work/fascinators-veils`, `/cv-copy`, `/contact01`, `/portfolio-copy`, `/events`, `/refashioned`) are kept as small redirect pages, so old links and search results still work.
 
 ## Folder structure
 
@@ -55,12 +54,6 @@ favicon.svg
 | Background | `#02211b` (deep green) |
 
 All of these are CSS variables at the top of `assets/css/site.css`.
-
-### Two looks: Clean and Organic
-
-`assets/css/organic.css` adds an alternate, more hand-made look: stitched seams, wavy hand-cut edges, paper grain, tilted collage photos with tape, and offset print-style headings. To compare them on the live site, open any page with `?look=organic` or `?look=clean` at the end of the address. A small **Look** switch then appears in the bottom-left corner, for you only (it's remembered in your browser). Regular visitors always see the Clean look.
-
-To make Organic the default, or to drop it, see the `look` script near the top of each page's `<head>`.
 
 ---
 

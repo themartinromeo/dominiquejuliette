@@ -135,33 +135,6 @@
     });
   }
 
-  /* ---- Look switcher (Clean / Organic) ----
-     Only appears for someone who has opened the site with ?look=organic or ?look=clean,
-     so it can be used for side-by-side review without showing to visitors. */
-  var savedLook = null;
-  try { savedLook = localStorage.getItem("dj-look"); } catch (e) {}
-  if (savedLook) {
-    var sw = document.createElement("div");
-    sw.className = "look-switch";
-    sw.innerHTML = '<span>Look</span><button type="button" data-look="clean">Clean</button><button type="button" data-look="organic">Organic</button>';
-    function syncLook() {
-      var org = doc.classList.contains("organic");
-      sw.querySelectorAll("button").forEach(function (b) {
-        b.setAttribute("aria-pressed", String((b.getAttribute("data-look") === "organic") === org));
-      });
-    }
-    sw.addEventListener("click", function (e) {
-      var b = e.target.closest("button");
-      if (!b) return;
-      var look = b.getAttribute("data-look");
-      doc.classList.toggle("organic", look === "organic");
-      try { localStorage.setItem("dj-look", look); } catch (err) {}
-      syncLook();
-    });
-    syncLook();
-    body.appendChild(sw);
-  }
-
   /* ---- Footer year ---- */
   var y = document.querySelector("[data-year]");
   if (y) y.textContent = new Date().getFullYear();
