@@ -63,8 +63,8 @@
       '<img alt="">' +
       '<p class="lb-cap"></p>' +
       '<button class="lb-close" type="button" aria-label="Close">&times;</button>' +
-      '<button class="lb-prev" type="button" aria-label="Previous image">&#8592;</button>' +
-      '<button class="lb-next" type="button" aria-label="Next image">&#8594;</button>';
+      '<button class="lb-prev" type="button" aria-label="Previous image">Prev</button>' +
+      '<button class="lb-next" type="button" aria-label="Next image">Next</button>';
     body.appendChild(lb);
     var lbImg = lb.querySelector("img");
     var lbCap = lb.querySelector(".lb-cap");
