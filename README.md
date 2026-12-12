@@ -56,6 +56,12 @@ favicon.svg
 
 All of these are CSS variables at the top of `assets/css/site.css`.
 
+### Two looks: Clean and Organic
+
+`assets/css/organic.css` adds an alternate, more hand-made look: stitched seams, wavy hand-cut edges, paper grain, tilted collage photos with tape, and offset print-style headings. To compare them on the live site, open any page with `?look=organic` or `?look=clean` at the end of the address. A small **Look** switch then appears in the bottom-left corner, for you only (it's remembered in your browser). Regular visitors always see the Clean look.
+
+To make Organic the default, or to drop it, see the `look` script near the top of each page's `<head>`.
+
 ---
 
 ## Publishing on GitHub Pages (one-time setup)
