@@ -469,6 +469,7 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .lightbox .lb-prev { left: 12px; top: 50%; translate: 0 -50%; }
 .lightbox .lb-next { right: 12px; top: 50%; translate: 0 -50%; }
 .lightbox .lb-count { position: absolute; top: 24px; left: 20px; font-family: var(--display); letter-spacing: 0.12em; color: var(--teal); }
+@media (max-width: 600px) { .intro-photo { aspect-ratio: 1; } }
 @media (max-width: 600px) { .lightbox .lb-prev, .lightbox .lb-next { top: auto; bottom: 10px; translate: none; } .lightbox img { max-height: 76vh; } .lightbox .lb-cap { bottom: 70px; padding: 0 16px; } }
 
 /* ---------- Home opening animation (site.js) ---------- */
@@ -480,8 +481,8 @@ p { margin: 0 0 1em; text-wrap: pretty; }
 .intro .hero h1, .intro .hero .tagline span { position: relative; z-index: 3; text-shadow: 0 2px 24px rgba(2, 33, 27, 0.55); }
 .intro-photo {
   position: fixed; left: 50%; top: 50%; z-index: 2; pointer-events: none; opacity: 0;
-  width: min(80vw, 58vh); aspect-ratio: 1; translate: -50% -50%;
-  border-radius: 999px 999px var(--radius) var(--radius); overflow: hidden;
+  width: min(84vw, 72vh); aspect-ratio: 4 / 3; translate: -50% -50%;
+  border-radius: var(--radius); overflow: hidden;
   box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
 }
 .intro-photo img { width: 100%; height: 100%; object-fit: cover; filter: brightness(0.6) saturate(1.1); }

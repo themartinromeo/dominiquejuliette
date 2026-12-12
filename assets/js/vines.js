@@ -173,59 +173,6 @@
     return v;
   }
 
-  // Ivy for the artist's name: wanders along the base of the letters at random,
-  // mostly behind them, now and then crossing in front (with a shadow).
-  // Each point has a depth: closer leaves are larger and lighter, further ones
-  // smaller and darker, which gives the vine a 3D feel without a regular coil.
-  function smoothNoise(nWaves, scale) {
-    var w = [];
-    for (var k = 0; k < nWaves; k++) w.push({ f: rnd(0.6, 2.2) / scale * (k + 1), p: rnd(0, 6.28), a: 1 / (k + 1) });
-    var tot = w.reduce(function (t, q) { return t + q.a; }, 0);
-    return function (x) { var v = 0; for (var k = 0; k < w.length; k++) v += w[k].a * Math.sin(x * w[k].f + w[k].p); return v / tot; };
-  }
-  function makeNameVine(x0, x1, baseY, fs, w0, leafScale, frontChance, instant) {
-    var step = 4, n = Math.max(12, Math.round((x1 - x0) / step)), pts = [];
-    var wander = smoothNoise(3, fs * 0.9), depthN = smoothNoise(2, fs * 1.6);
-    var frontCut = 1 - frontChance * 2;      // higher = fewer front crossings
-    for (var i = 0; i < n; i++) {
-      var x = x0 + i * step, t = i / n;
-      var z = (depthN(x) + 1) / 2;           // 0 = far, 1 = near
-      var front = depthN(x) > frontCut;
-      var y = baseY + wander(x) * fs * 0.11 - (front ? fs * 0.03 : 0);
-      pts.push({ x: x, y: y, a: 0, z: z, front: front, w: Math.max(1, w0 * (0.6 + 0.6 * z) * (0.8 + 0.2 * Math.sin(t * 3.14))) });
-    }
-    for (var j = 0; j < n - 1; j++) pts[j].a = Math.atan2(pts[j + 1].y - pts[j].y, pts[j + 1].x - pts[j].x);
-    pts[n - 1].a = pts[n - 2].a;
-    var lv = addLeaves(pts, 4, 11 * leafScale, 19 * leafScale, 2);
-    lv.forEach(function (L) {
-      var z = pts[L.i].z;
-      L.size *= 0.65 + 0.7 * z;
-      // leaves hanging downward stay small so the tagline below stays clear
-      var d = pts[L.i].a + L.side * (Math.PI / 2 - L.rot);
-      if (Math.sin(d) > 0.15) L.size *= 0.5;
-      L.col = z > 0.68 ? "#5fd9c6" : z > 0.4 ? PAL.leaf[(Math.random() * 2) | 0] : PAL_DEEP.leaf[(Math.random() * 4) | 0];
-    });
-    var v = new Vine({ pts: pts, speed: 4, kind: "wrap", instant: instant, leaves: lv });
-    // a few shoots climbing up behind the letters, and curling tendrils
-    var nb = Math.max(2, Math.round((x1 - x0) / (fs * 2.2)));
-    for (var k = 0; k < nb; k++) {
-      var at = Math.round(rnd(0.08, 0.92) * (n - 1)), p = pts[at];
-      if (p.front) continue;
-      var bp = walker(p.x, p.y, -Math.PI / 2 + rnd(-0.7, 0.7), Math.round(rnd(fs * 0.06, fs * 0.13)), 4, w0 * 0.6, { curl: Math.random() < 0.6 ? (Math.random() < 0.5 ? -1 : 1) * 1.5 : 0 });
-      var ch = new Vine({ pts: bp, speed: 2, kind: "branch", instant: instant, leaves: addLeaves(bp, 4, 8 * leafScale, 14 * leafScale, 2) });
-      ch.leaves.forEach(function (L) { L.col = PAL_DEEP.leaf[(Math.random() * 4) | 0]; L.size *= 0.8; });
-      if (Math.random() < 0.5) ch.berries.push({ i: bp.length - 1, n: 3, age: instant ? 99 : 0 });
-      v.children.push({ at: at, vine: ch });
-    }
-    for (var m = 0; m < 3; m++) {
-      var at2 = Math.round(rnd(0.1, 0.9) * (n - 1)), q = pts[at2], sgn = Math.random() < 0.5 ? -1 : 1;
-      if (q.front) continue;
-      var tp = walker(q.x, q.y, -Math.PI / 2 + sgn * 1.1, Math.round(rnd(8, 13)), 3, w0 * 0.4, { curl: sgn * 2.2 });
-      v.children.push({ at: at2, vine: new Vine({ pts: tp, speed: 2, kind: "tendril", instant: instant }) });
-    }
-    return v;
-  }
-
   /* ---------- headings that get vines ---------- */
   var TARGETS = ".hero h1, .portfolio-head h2, .cta h2, .page-head h1";
   var underVines = [];
@@ -251,18 +198,6 @@
 
   function plantFor(el, instant) {
     var r = textRect(el);
-    if (el.matches(".hero h1")) {
-      var sx0 = window.scrollX, sy0 = window.scrollY;
-      var fs = parseFloat(getComputedStyle(el).fontSize) || r.height;
-      var base = r.bottom + sy0 - r.height * 0.25;       // along the base of the letters
-      var ls = Math.min(1.25, Math.max(0.75, fs / 105));
-      var a = makeNameVine(r.left + sx0 - fs * 0.2, r.right + sx0 + fs * 0.15, base, fs, Math.max(2.2, fs * 0.03), ls, 0.22, instant);
-      var b = makeNameVine(r.left + sx0 + fs * 0.4, r.right + sx0 - fs * 0.3, base + fs * 0.04, fs, Math.max(1.4, fs * 0.018), ls * 0.8, 0.12, instant);
-      b.leaves = b.leaves.filter(function (_, k) { return k % 2; });
-      b.born += 400;
-      [a, b].forEach(function (v) { v.shadow = Math.min(1, fs / 130); v.el = el; vines.push(v); underVines.push(v); });
-      return;
-    }
     var deep = isTeal(el);
     leafPalette = deep ? PAL_DEEP.leaf : PAL.leaf;
     var sx = window.scrollX, sy = window.scrollY;
