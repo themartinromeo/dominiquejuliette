@@ -45,6 +45,8 @@
   --teal-soft: #9fe8dc;
   --pink: #f52c9b;
   --pink-deep: #d81b84;
+  --orange: #ff9a3c;
+  --rose: #ff8fcf;
   --ink: #f4efe6;
   --ink-2: #c3d6d0;
   --ink-3: #8fb0a8;
@@ -244,6 +246,10 @@ p { margin: 0 0 1em; text-wrap: pretty; }
   margin: 4px 0 0;
   line-height: 1.1;
 }
+
+.hero .tagline .t1 { color: var(--teal); }
+.hero .tagline .t2 { color: var(--orange); }
+.hero .tagline .t3 { color: var(--rose); }
 
 /* ---------- Home: about ---------- */
 .about { padding-bottom: var(--space); }
